@@ -40,6 +40,7 @@ interface SignalPayload {
 
 export interface UseRoom {
   ready: boolean;
+  roomNumber: number | null;
   clientId: string;
   participants: Participant[];
   myGroup: number;
@@ -72,6 +73,7 @@ export function useRoom(roomId: string, name: string, role: Role): UseRoom {
   const isTeacher = role === "teacher";
 
   const [ready, setReady] = useState(false);
+  const [roomNumber, setRoomNumber] = useState<number | null>(null);
   const [rawParticipants, setRawParticipants] = useState<PresenceMeta[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [roomState, setRoomState] = useState<RoomState>({
@@ -415,21 +417,22 @@ export function useRoom(roomId: string, name: string, role: Role): UseRoom {
       toast.info("Mikrofonmu dibisukan oleh guru.", { duration: 5000 });
     });
 
-    // Database Sync: Room and Participant
+    // Sync participant dan ambil info room ke database
     const syncToDB = async () => {
       if (isTeacher) {
-        const { error: roomErr } = await (supabase as any)
-          .from("rooms")
-          .upsert(
-            { room_id: roomId, teacher_id: clientId },
-            { onConflict: "room_id" },
-          );
+        const { error: roomErr } = await (supabase as any).from("rooms").upsert(
+          { room_id: roomId, teacher_id: clientId },
+          { onConflict: "room_id" }
+        );
         if (roomErr) console.error("Error saving room to DB", roomErr);
       }
+      
+      const { data } = await (supabase as any).from("rooms").select("room_number").eq("room_id", roomId).single();
+      if (data) {
+        setRoomNumber(data.room_number);
+      }
 
-      const { error: partErr } = await (supabase as any)
-        .from("participants")
-        .upsert(
+      const { error: partErr } = await (supabase as any).from("participants").upsert(
           {
             room_id: roomId,
             client_id: clientId,
@@ -724,6 +727,7 @@ export function useRoom(roomId: string, name: string, role: Role): UseRoom {
 
   return {
     ready,
+    roomNumber,
     clientId,
     participants,
     myGroup,

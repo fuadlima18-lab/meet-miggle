@@ -107,6 +107,7 @@ function RoomInner({
       />
       <Header
         roomId={roomId}
+        roomNumber={room.roomNumber}
         isTeacher={isTeacher}
         currentGroup={room.myGroup}
       />
@@ -154,10 +155,12 @@ function RoomInner({
 
 function Header({
   roomId,
+  roomNumber,
   isTeacher,
   currentGroup,
 }: {
   roomId: string;
+  roomNumber: number | null;
   isTeacher: boolean;
   currentGroup: number;
 }) {
@@ -198,7 +201,9 @@ function Header({
           <DoorOpen className="h-5 w-5 text-primary" />
         </div>
         <div className="leading-tight">
-          <p className="text-sm font-bold">{roomId}</p>
+          <p className="text-sm font-bold">
+            {roomNumber ? `GEUWAT ${roomNumber}` : "GEUWAT..."}
+          </p>
           <p className="text-xs text-muted-foreground">
             {isTeacher ? "Control Center Guru" : groupLabel(currentGroup)}
           </p>
